@@ -1,0 +1,247 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  EDITOR
+}
+
+enum ProjectType {
+  RESIDENTIAL
+  COMMERCIAL
+  HOSPITALITY
+  WELLNESS
+  MULTIFAMILY
+}
+
+enum EnvironmentType {
+  INDOOR
+  OUTDOOR
+  BOTH
+}
+
+enum InstallationType {
+  FREESTANDING
+  WALL_MOUNTED
+  RECESSED
+  CUSTOM
+}
+
+enum LeadStatus {
+  NEW
+  REVIEWING
+  CONTACTED
+  WON
+  LOST
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  REFUNDED
+  FAILED
+}
+
+enum OrderType {
+  DEPOSIT
+  FULL_PAYMENT
+  CONSULTATION
+}
+
+enum GalleryTag {
+  INDOOR
+  OUTDOOR
+  RESIDENTIAL
+  COMMERCIAL
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  passwordHash  String?
+  role          UserRole  @default(EDITOR)
+  emailVerified DateTime?
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Product {
+  id                    String          @id @default(cuid())
+  name                  String
+  slug                  String          @unique
+  tagline               String?
+  description           String          @db.Text
+  shortDescription      String
+  startingPrice         Int?
+  customQuoteOnly       Boolean         @default(false)
+  stripePriceId         String?
+  material              String
+  finish                String
+  waterFlowStyle        String
+  pumpSystem            String
+  lighting              String
+  dimensions            String
+  maintenanceNotes      String          @db.Text
+  installationNotes     String          @db.Text
+  indoorOutdoor         EnvironmentType @default(BOTH)
+  featured              Boolean         @default(false)
+  active                Boolean         @default(true)
+  seoTitle              String?
+  seoDescription        String?
+  categoryId            String?
+  createdAt             DateTime        @default(now())
+  updatedAt             DateTime        @updatedAt
+  category              Category?       @relation(fields: [categoryId], references: [id])
+  images                ProductImage[]
+  options               ProductOption[]
+  orders                Order[]
+}
+
+model ProductImage {
+  id          String   @id @default(cuid())
+  url         String
+  alt         String
+  sortOrder   Int      @default(0)
+  isPrimary   Boolean  @default(false)
+  productId   String
+  createdAt   DateTime @default(now())
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model ProductOption {
+  id                String           @id @default(cuid())
+  name              String
+  optionGroup       String
+  value             String
+  priceDelta        Int?
+  sizeLabel         String?
+  installationType  InstallationType?
+  sku               String?
+  productId         String
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+  product           Product          @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String?
+  products    Product[]
+}
+
+model QuoteRequest {
+  id                String          @id @default(cuid())
+  name              String
+  email             String
+  phone             String
+  company           String?
+  projectType       ProjectType
+  environment       EnvironmentType
+  preferredSize     String?
+  budgetRange       String?
+  timeline          String?
+  message           String          @db.Text
+  status            LeadStatus      @default(NEW)
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+}
+
+model ConsultationBooking {
+  id                String          @id @default(cuid())
+  name              String
+  email             String
+  phone             String
+  company           String?
+  projectType       ProjectType
+  environment       EnvironmentType
+  preferredDate     DateTime
+  notes             String?         @db.Text
+  depositAmount     Int?
+  stripeSessionId   String?
+  status            BookingStatus   @default(PENDING)
+  paymentStatus     PaymentStatus   @default(PENDING)
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  order             Order?
+}
+
+model Testimonial {
+  id          String   @id @default(cuid())
+  name        String
+  role        String
+  company     String?
+  quote       String   @db.Text
+  sortOrder   Int      @default(0)
+  featured    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model FAQ {
+  id          String   @id @default(cuid())
+  question    String
+  answer      String   @db.Text
+  category    String?
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model SiteContent {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  title       String?
+  subtitle    String?
+  body        String?  @db.Text
+  imageUrl    String?
+  ctaLabel    String?
+  ctaHref     String?
+  updatedAt   DateTime @updatedAt
+}
+
+model Order {
+  id                    String               @id @default(cuid())
+  type                  OrderType
+  amount                Int
+  currency              String               @default("usd")
+  status                PaymentStatus        @default(PENDING)
+  stripeSessionId       String?              @unique
+  stripePaymentIntentId String?              @unique
+  customerEmail         String
+  customerName          String
+  productId             String?
+  consultationBookingId String?              @unique
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
+  product               Product?             @relation(fields: [productId], references: [id])
+  consultationBooking   ConsultationBooking? @relation(fields: [consultationBookingId], references: [id])
+}
+
+model GalleryImage {
+  id          String       @id @default(cuid())
+  title       String
+  description String?
+  imageUrl    String
+  alt         String
+  sortOrder   Int          @default(0)
+  tag         GalleryTag
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
