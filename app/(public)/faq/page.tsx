@@ -1,12 +1,14 @@
-import { db } from '@/lib/db';
 import { buildMetadata } from '@/lib/metadata';
+import { getFaqs } from '@/lib/safe-data';
 import { SectionHeading } from '@/components/marketing/section-heading';
 import { Card, CardContent } from '@/components/ui/card';
 
 export const metadata = buildMetadata({ title: 'FAQ', description: 'Size guidance, installation, winter maintenance, payment terms, and practical buying questions.', path: '/faq' });
 
+export const dynamic = 'force-dynamic';
+
 export default async function FaqPage() {
-  const faqs = await db.fAQ.findMany({ orderBy: { sortOrder: 'asc' } });
+  const faqs = await getFaqs();
 
   return (
     <div className="container-shell section-space space-y-10">

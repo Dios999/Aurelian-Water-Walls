@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { db } from '@/lib/db';
 import { buildMetadata } from '@/lib/metadata';
+import { getHomePageData } from '@/lib/safe-data';
 import { featureCards } from '@/lib/constants';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -63,13 +63,10 @@ const processSteps = [
   ['Build and install', 'Your custom water wall is prepared for delivery.'],
 ];
 
+export const dynamic = 'force-dynamic';
+
 export default async function HomePage() {
-  const [hero, cta, testimonials, gallery] = await Promise.all([
-    db.siteContent.findUnique({ where: { key: 'home.hero' } }),
-    db.siteContent.findUnique({ where: { key: 'cta.banner' } }),
-    db.testimonial.findMany({ where: { featured: true }, orderBy: { sortOrder: 'asc' } }),
-    db.galleryImage.findMany({ orderBy: { sortOrder: 'asc' }, take: 1 }),
-  ]);
+  const { hero, cta, testimonials, gallery } = await getHomePageData();
 
   const heroImage = hero?.imageUrl || gallery[0]?.imageUrl || '/images/IMG_5386.png';
 

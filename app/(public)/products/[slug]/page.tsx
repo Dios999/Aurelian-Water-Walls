@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
-import { db } from '@/lib/db';
 import { buildMetadata } from '@/lib/metadata';
+import { getFaqs, getProductBySlug, getProductMetadataBySlug } from '@/lib/safe-data';
 import { ProductGallery } from '@/components/product/gallery';
 import { ProductOptions } from '@/components/product/product-options';
 import { ProductTabs } from '@/components/product/product-tabs';
@@ -31,18 +31,17 @@ const winterCare = [
   'Routine maintenance is simple once the setup is understood.',
 ];
 
+export const dynamic = 'force-dynamic';
+
 export async function generateMetadata({ params }: { params: { slug: string } }) {
-  const product = await db.product.findUnique({ where: { slug: params.slug } });
+  const product = await getProductMetadataBySlug(params.slug);
   if (!product) return buildMetadata({ title: 'Product not found' });
   return buildMetadata({ title: product.seoTitle || product.name, description: product.seoDescription || product.shortDescription, path: `/products/${product.slug}` });
 }
 
 export default async function ProductDetailPage({ params }: { params: { slug: string } }) {
-  const product = await db.product.findUnique({
-    where: { slug: params.slug },
-    include: { images: { orderBy: { sortOrder: 'asc' } }, options: true },
-  });
-  const faqs = await db.fAQ.findMany({ orderBy: { sortOrder: 'asc' } });
+  const product = await getProductBySlug(params.slug);
+  const faqs = await getFaqs();
 
   if (!product) notFound();
 
