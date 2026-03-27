@@ -116,13 +116,18 @@ export default async function HomePage() {
           <SectionHeading eyebrow="Pricing & Sizing" title="Clear starting ranges for standard and custom builds." description="Choose a size direction first, then refine finish, pump strength, lighting, and installation scope." />
           <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
             {pricingCards.map((card, index) => (
-              <Reveal key={card.label} delay={index * 70} className={`glass-card h-full p-6 ${card.featured ? 'ring-1 ring-taupe/24 shadow-luxe' : ''}`}>
-                <p className="text-xs uppercase tracking-[0.2em] text-[#9A8D82]">{card.label}</p>
-                <p className="mt-4 text-4xl font-medium text-[#5A493D]">{card.price}</p>
-                <div className="mt-5 space-y-3 text-sm leading-7 text-[#6F6258]">
-                  {card.points.map((point) => <p key={point}>• {point}</p>)}
-                </div>
-              </Reveal>
+              <Link key={card.label} href="/contact" className="block h-full focus:outline-none">
+                <Reveal
+                  delay={index * 70}
+                  className="glass-card h-full cursor-pointer p-6 no-underline transition hover:border-[rgba(122,104,88,0.34)] hover:shadow-luxe focus:outline-none focus:ring-0"
+                >
+                  <p className="text-xs uppercase tracking-[0.2em] text-[#9A8D82]">{card.label}</p>
+                  <p className="mt-4 text-4xl font-medium text-[#5A493D]">{card.price}</p>
+                  <div className="mt-5 space-y-3 text-sm leading-7 text-[#6F6258]">
+                    {card.points.map((point) => <p key={point}>• {point}</p>)}
+                  </div>
+                </Reveal>
+              </Link>
             ))}
           </div>
         </div>
